@@ -1,4 +1,5 @@
 using GR50322.UI.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Diagnostics;
@@ -10,7 +11,7 @@ namespace GR50322.UI.Controllers;
         public IActionResult Index()
         {
 
-            ViewData["text"] = "Лабораторная рабта №2";
+            ViewData["text"] = "Лабораторная работа №2";
 
 
             var listData = new List<ListDemo> {
@@ -24,7 +25,11 @@ namespace GR50322.UI.Controllers;
 
             return View(data);
         }
-
+    [Authorize(Policy ="admin")]
+    public IActionResult ProtectedPage()
+    {
+        return View();
+    }
         
     }
     public class ListDemo

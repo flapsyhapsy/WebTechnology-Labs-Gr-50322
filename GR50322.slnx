@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="GR50322.Domain/GR50322.Domain.csproj" Id="22e5e432-d3f3-45b4-af68-5ee36035a3df" />
   <Project Path="GR50322.UI/GR50322.UI.csproj" />
 </Solution>

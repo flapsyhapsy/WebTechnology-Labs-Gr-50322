@@ -1,4 +1,5 @@
 using GR50322.UI.Data;
+using GR50322.UI.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +35,12 @@ builder.Services.AddAuthorization(opt =>
 builder.Services.AddTransient<IEmailSender, NoOpEmailSender>();
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddScoped<ICategoryService, MemoryCategoryService>();
+builder.Services.AddScoped<IProductService, MemoryProductService>();   
+
+
+
 
 var app = builder.Build();
 

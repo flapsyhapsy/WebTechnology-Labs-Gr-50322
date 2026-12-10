@@ -28,4 +28,8 @@
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\GR50322.Domain\GR50322.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

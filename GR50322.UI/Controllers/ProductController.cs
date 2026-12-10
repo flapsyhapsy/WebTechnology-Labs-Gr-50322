@@ -7,7 +7,9 @@ namespace GR50322.UI.Controllers
     public class ProductController(ICategoryService categoryService,
                                    IProductService productService) : Controller
     {
-        public async Task<IActionResult> Index(string? category)
+        [Route("Catalog")]
+        [Route("Catalog/{category}")]
+        public async Task<IActionResult> Index(string? category, int pageNo=1)
         {
             var categoriesResponse = await categoryService.GetCategoryListAsync();
             ViewData["categories"] = categoriesResponse.Data;
@@ -19,8 +21,8 @@ namespace GR50322.UI.Controllers
             ViewData["currentCategory"] = currentCategory;
 
 
-            var result = await productService.GetProductListAsync(category);
-            var pizzas = result.Data.Items;
+            var result = await productService.GetProductListAsync(category, pageNo);
+            var pizzas = result.Data;
 
             return View(pizzas);
         }

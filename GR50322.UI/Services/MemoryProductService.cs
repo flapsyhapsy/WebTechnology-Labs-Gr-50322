@@ -73,30 +73,30 @@ namespace GR50322.UI.Services
                     .Where(d => categoryId == null || d.CategoryId.Equals(categoryId))?
                     .ToList();
 
-                // получить размер страницы из конфигурации
-                //int pageSize = _config.GetSection("ItmesPerPage").Get<int>();
-                //// получить общее количество страниц
-                //int totalPages = (int)Math.Ceiling(data.Count / (double)pageSize);
+            //получить размер страницы из конфигурации
+            int pageSize = _config.GetSection("ItemsPerPage").Get<int>();
+            // получить общее количество страниц
+            int totalPages = (int)Math.Ceiling(data.Count / (double)pageSize);
 
-                //// Создать модель для отображения списка
-                //var listData = new ProductListModel<Pizza>()
-                //{
-                //    Items = data.Skip((pageNo - 1) * pageSize).Take(pageSize).ToList(),
-                //    CurrentPage = pageNo,
-                //    TotalPages = totalPages
-                //};
+            // Создать модель для отображения списка
+            var listData = new ProductListModel<Pizza>()
+            {
+                Items = data.Skip((pageNo - 1) * pageSize).Take(pageSize).ToList(),
+                CurrentPage = pageNo,
+                TotalPages = totalPages
+            };
 
-                //result.Data = listData;
+            result.Data = listData;
 
-                //// Если список пустой
-                //if(data.Count==0)
-                //{
-                //    result.Success = false;
-                //    result.ErrorMessage = "Нет объектов в выбранной категории";
-                //}
+            // Если список пустой
+            if (data.Count == 0)
+            {
+                result.Success = false;
+                result.ErrorMessage = "Нет объектов в выбранной категории";
+            }
 
-                // Вернуть результат
-                result.Data = new ProductListModel<Pizza> { Items = data };
+            // Вернуть результат
+            //result.Data = new ProductListModel<Pizza> { Items = data };
                 return Task.FromResult(result);
             
         }

@@ -24,9 +24,26 @@ namespace GR50322.UI.Services
             throw new NotImplementedException();
         }
 
-        public Task<ResponseData<ProductListModel<Pizza>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1)
+        public async Task<ResponseData<ProductListModel<Pizza>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1)
         {
-            throw new NotImplementedException();
+            var uri = httpClient.BaseAddress;
+            var queryData = new Dictionary<string, string>();
+            queryData.Add("pageNo", pageNo.ToString());
+            if (!String.IsNullOrEmpty(categoryNormalizedName))
+            {
+                queryData.Add("category", categoryNormalizedName);
+            }
+            var query = QueryString.Create(queryData);
+            
+            var result = await httpClient.GetAsync(uri + query.Value);
+            if (result.IsSuccessStatusCode)
+            {
+                return await result.Content.ReadFromJsonAsync<ResponseData<ProductListModel<Pizza>>>();
+            };
+
+            var response = new ResponseData<ProductListModel<Pizza>>{ 
+                Success = false, ErrorMessage = "Ошибка чтения API" };
+            return response;
         }
 
         public Task UpdateProductAsync(int id, Pizza product, IFormFile? formFile)

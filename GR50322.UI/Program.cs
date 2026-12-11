@@ -36,10 +36,14 @@ builder.Services.AddTransient<IEmailSender, NoOpEmailSender>();
 
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddScoped<ICategoryService, MemoryCategoryService>();
-builder.Services.AddScoped<IProductService, MemoryProductService>();   
+//builder.Services.AddScoped<ICategoryService, MemoryCategoryService>();
+//builder.Services.AddScoped<IProductService, MemoryProductService>();
 
+builder.Services.AddHttpClient<ICategoryService, ApiCategoryService>(opt =>
+            opt.BaseAddress = new Uri("https://localhost:7002/api/categories/"));
 
+builder.Services.AddHttpClient<IProductService, ApiProductService>(opt =>
+            opt.BaseAddress = new Uri("https://localhost:7002/api/pizza/"));
 
 
 var app = builder.Build();

@@ -40,25 +40,35 @@ namespace GR50322.UI.TagHelpers
             
             var ul = new TagBuilder("ul");
             ul.AddCssClass("pagination");
-            
+
             #region Кнопка предыдущей страницы
             ul.InnerHtml.AppendHtml(
-                CreateListItem(Category, Prev, "<span aria-hidden=\"true\">&laquo;</span>"));
+                CreateListItem(
+                    Category,
+                    Prev,
+                    "<span aria-hidden=\"true\">&laquo;</span>",
+                    CurrentPage <= 1 || TotalPages <= 1));
             #endregion Кнопка предыдущей страницы
-            
+
             #region Разметка кнопок переключения страниц
             for (var index = 1; index <= TotalPages; index++)
             {
                 ul.InnerHtml.AppendHtml(
-                CreateListItem(Category, index, String.Empty));
+                    CreateListItem(Category, index, String.Empty));
             }
             #endregion Разметка кнопок переключения страниц
+
             #region Кнопка следующей страницы
             ul.InnerHtml.AppendHtml(
-            CreateListItem(Category, Next, "<span aria-hidden=\"true\">&raquo;</span>"));
+                CreateListItem(
+                    Category,
+                    Next,
+                    "<span aria-hidden=\"true\">&raquo;</span>",
+                    CurrentPage >= TotalPages || TotalPages <= 1));
             #endregion Кнопка следующей страницы
+
             nav.InnerHtml.AppendHtml(ul);
-            output.Content.AppendHtml(ul);
+            output.Content.AppendHtml(nav);
         }
         /// <summary>
         /// Разметка одной кнопки пейджера
@@ -67,29 +77,42 @@ namespace GR50322.UI.TagHelpers
         /// <param name="pageNo">номер страницы</param>
         /// <param name="innerText">текст кнопки</param>
         /// <returns></returns>
-        TagBuilder CreateListItem(string? category, int pageNo, string? innerText)
+        TagBuilder CreateListItem(string? category, int pageNo, string? innerText, bool isDisabled = false)
         {
             var li = new TagBuilder("li");
             li.AddCssClass("page-item");
+
+            if (isDisabled)
+                li.AddCssClass("disabled");
+
             if (pageNo == CurrentPage && String.IsNullOrEmpty(innerText))
                 li.AddCssClass("active");
+
             var a = new TagBuilder("a");
             a.AddCssClass("page-link");
             var routeData = new { pageno = pageNo, category = category };
             string url;
-            
+
             // Для страниц администратора будет использоваться не MVC, а Razor pages
             if (Admin)
                 url = linkGenerator.GetPathByPage(httpContextAccessor.HttpContext, page: "./Index", values: routeData);
             else
                 url = linkGenerator.GetPathByAction("index", "product", routeData);
+
             a.Attributes.Add("href", url);
+
+            if (isDisabled)
+            {
+                a.Attributes.Add("tabindex", "-1");
+                a.Attributes.Add("aria-disabled", "true");
+            }
+
             var text = String.IsNullOrEmpty(innerText)
-            ? pageNo.ToString()
-            : innerText;
+                ? pageNo.ToString()
+                : innerText;
             a.InnerHtml.AppendHtml(text);
             li.InnerHtml.AppendHtml(a);
-           
+
             return li;
         }
     }

@@ -6,9 +6,25 @@ namespace GR50322.UI.Services
 {
     public class ApiCategoryService(HttpClient httpClient) : ICategoryService
     {
-        public Task<ResponseData<List<Category>>> GetCategoryListAsync()
+        public async Task<ResponseData<List<Category>>> GetCategoryListAsync()
         {
-            throw new NotImplementedException();
+            var result = await httpClient.GetAsync(httpClient.BaseAddress);
+            if (result.IsSuccessStatusCode)
+            {
+                var categories = await result.Content.ReadFromJsonAsync<List<Category>>();
+                return new ResponseData<List<Category>>
+                {
+                    Data = categories ?? new List<Category>(),
+                    Success = categories != null,
+                    ErrorMessage = categories != null ? null : "Ошибка чтения API"
+                };
+            }
+
+            return new ResponseData<List<Category>>
+            {
+                Success = false,
+                ErrorMessage = "Ошибка чтения API"
+            };
         }
     }
 }

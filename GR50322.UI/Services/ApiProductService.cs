@@ -9,10 +9,47 @@ namespace GR50322.UI.Services
 {
     public class ApiProductService(HttpClient httpClient) : IProductService
     {
-        public Task<ResponseData<Pizza>> CreateProductAsync(Pizza product, IFormFile? formFile)
+        public async Task<ResponseData<Pizza>> CreateProductAsync(Pizza product, IFormFile? formFile)
         {
-            throw new NotImplementedException();
+            var responseData = new ResponseData<Pizza>();
+
+            var response = await httpClient.PostAsJsonAsync(httpClient.BaseAddress, product);
+            if (!response.IsSuccessStatusCode)
+            {
+                responseData.Success = false;
+                responseData.ErrorMessage = $"Не удалось создать объект: {response.StatusCode}";
+                return responseData;
+            }
+
+            var createdPizza = await response.Content.ReadFromJsonAsync<Pizza>();
+            responseData.Data = createdPizza;
+
+            if (formFile != null && createdPizza is not null && createdPizza.Id > 0)
+            {
+                var baseUrl = httpClient.BaseAddress!.AbsoluteUri.TrimEnd('/');
+                var request = new HttpRequestMessage
+                {
+                    Method = HttpMethod.Post,
+                    RequestUri = new Uri($"{baseUrl}/{createdPizza.Id}")
+                };
+
+                var content = new MultipartFormDataContent();
+                var streamContent = new StreamContent(formFile.OpenReadStream());
+                content.Add(streamContent, "image", formFile.FileName);
+                request.Content = content;
+
+                var uploadResponse = await httpClient.SendAsync(request);
+                if (!uploadResponse.IsSuccessStatusCode)
+                {
+                    responseData.Success = false;
+                    responseData.ErrorMessage = $"Не удалось сохранить изображение: {uploadResponse.StatusCode}";
+                    return responseData;
+                }
+            }
+
+            return responseData;
         }
+
 
         public Task DeleteProductAsync(int id)
         {

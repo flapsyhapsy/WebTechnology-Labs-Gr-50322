@@ -96,5 +96,45 @@ public static class PizzaEndpoints
             return affected == 1 ? TypedResults.Ok() : TypedResults.NotFound();
         })
         .WithName("DeletePizza");
+
+        group.MapPost("/{id}", async Task<Results<Ok, NotFound, BadRequest<string>>> (
+    int id,
+    IFormFile image,
+    AppDbContex db,
+    IWebHostEnvironment env,
+    HttpRequest request) =>
+        {
+            var pizza = await db.Pizzas.FindAsync(id);
+            if (pizza is null)
+            {
+                return TypedResults.NotFound();
+            }
+
+            if (image is null || image.Length == 0)
+            {
+                return TypedResults.BadRequest("Файл изображения не передан");
+            }
+
+            var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+            var imagesPath = Path.Combine(webRoot, "Images");
+            Directory.CreateDirectory(imagesPath);
+
+            var randomName = Path.GetRandomFileName();
+            var extension = Path.GetExtension(image.FileName);
+            var fileName = Path.ChangeExtension(randomName, extension);
+            var filePath = Path.Combine(imagesPath, fileName);
+
+            await using var stream = File.OpenWrite(filePath);
+            await image.CopyToAsync(stream);
+
+            var host = $"{request.Scheme}://{request.Host}";
+            pizza.Image = $"{host}/Images/{fileName}";
+            await db.SaveChangesAsync();
+
+            return TypedResults.Ok();
+        })
+            .DisableAntiforgery()
+            .WithName("SavePizzaImage");
+
     }
 }

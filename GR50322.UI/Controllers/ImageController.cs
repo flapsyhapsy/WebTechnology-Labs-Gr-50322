@@ -11,12 +11,19 @@ namespace GR50322.UI.Controllers
         
         public async Task<IActionResult> GetAvatar()
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier).Value;
-            var user = await userManager.FindByIdAsync(userId);
-            if (user.Avatar != null)
-                return File(user.Avatar, "image/*");
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return File("images/default-profile-picture.png", "image/png");
+            }
 
-            return File("images/default-profile-picture.png", "image/*");
+            var user = await userManager.FindByIdAsync(userId);
+            if (user?.Avatar != null)
+            {
+                return File(user.Avatar, "image/*");
+            }
+
+            return File("images/default-profile-picture.png", "image/png");
         }
     }
 }

@@ -56,9 +56,26 @@ namespace GR50322.UI.Services
             throw new NotImplementedException();
         }
 
-        public Task<ResponseData<Pizza>> GetProductByIdAsync(int id)
+        public async Task<ResponseData<Pizza>> GetProductByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            var baseUrl = httpClient.BaseAddress!.AbsoluteUri.TrimEnd('/');
+            var response = await httpClient.GetAsync($"{baseUrl}/{id}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ResponseData<Pizza>>()
+                    ?? new ResponseData<Pizza>
+                    {
+                        Success = false,
+                        ErrorMessage = "Пустой ответ от API"
+                    };
+            }
+
+            return new ResponseData<Pizza>
+            {
+                Success = false,
+                ErrorMessage = $"Ошибка чтения API: {response.StatusCode}"
+            };
         }
 
         public async Task<ResponseData<ProductListModel<Pizza>>> GetProductListAsync(string? categoryNormalizedName, int pageNo = 1)

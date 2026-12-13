@@ -1,5 +1,10 @@
 ﻿@model Pizza
 
+@{
+	var request = ViewContext.HttpContext.Request;
+	var returnUrl = request.Path + request.QueryString.ToUriComponent();
+}
+
 <div class="col-md-4">
 	<div class="card border-dark h-100 d-flex flex-column">
 		<img class="card-img-top"
@@ -15,7 +20,8 @@
 			<a class="btn btn-outline-primary"
 			   asp-action="add"
 			   asp-controller="cart"
-			   asp-route-id="@Model.Id">
+			   asp-route-id="@Model.Id"
+			   asp-route-returnurl="@returnUrl">
 				Add to cart <i class="fa-solid fa-cart-shopping"></i>
 			</a>
 		</div><!-- card-footer -->

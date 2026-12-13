@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="GR50322.Api/GR50322.Api.csproj" Id="74afea6b-b814-488c-94c5-71249da0ea08" />
   <Project Path="GR50322.Domain/GR50322.Domain.csproj" Id="22e5e432-d3f3-45b4-af68-5ee36035a3df" />
+  <Project Path="GR50322.Tests/GR50322.Tests.csproj" Id="c45fed18-066b-4eb5-8168-35d6638d80e2" />
   <Project Path="GR50322.UI/GR50322.UI.csproj" />
 </Solution>

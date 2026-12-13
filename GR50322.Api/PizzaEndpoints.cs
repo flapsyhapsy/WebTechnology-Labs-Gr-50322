@@ -3,7 +3,6 @@ using GR50322.Domain.Entities;
 using GR50322.Domain.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 public static class PizzaEndpoints
 {
@@ -11,53 +10,29 @@ public static class PizzaEndpoints
     {
         var group = routes.MapGroup("/api/Pizza").WithTags(nameof(Pizza));
 
-        group.MapGet("/", async (
-             AppDbContex db,
-             string? category = null,
-             int pageNo = 1,
-             int pageSize = 3) =>
+        group.MapGet("/", GetAllPizzasAsync)
+             .WithName("GetAllPizzas");
+
+        group.MapGet("/{id}", async Task<Results<Ok<ResponseData<Pizza>>, NotFound<ResponseData<Pizza>>>> (int id, AppDbContex db) =>
         {
-            var query = db.Pizzas
-                .Include(d => d.Category)
-                .Where(d => string.IsNullOrEmpty(category) ||
-                            (d.Category != null && d.Category.NormalizedName == category));
+            var model = await db.Pizzas
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-            var totalCount = await query.CountAsync();
-            var totalPages = totalCount == 0 ? 1 : (int)Math.Ceiling(totalCount / (double)pageSize);
-
-            if (pageNo < 1) pageNo = 1;
-            if (pageNo > totalPages) pageNo = totalPages;
-
-            var items = await query
-                .Skip((pageNo - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            var listData = new ProductListModel<Pizza>
+            if (model is null)
             {
-                Items = items,
-                CurrentPage = pageNo,
-                TotalPages = totalPages
-            };
+                return TypedResults.NotFound(new ResponseData<Pizza>
+                {
+                    Success = false,
+                    ErrorMessage = "Объект не найден"
+                });
+            }
 
-            var response = new ResponseData<ProductListModel<Pizza>>
+            return TypedResults.Ok(new ResponseData<Pizza>
             {
-                Data = listData,
-                Success = items.Count > 0,
-                ErrorMessage = items.Count > 0 ? null : "Нет объектов в выбранной категории"
-            };
-
-            return TypedResults.Ok(response);
-        })
-         .WithName("GetAllPizzas");
-
-        group.MapGet("/{id}", async Task<Results<Ok<Pizza>, NotFound>> (int id, AppDbContex db) =>
-        {
-            return await db.Pizzas.AsNoTracking()
-                .FirstOrDefaultAsync(model => model.Id == id)
-                is Pizza model
-                    ? TypedResults.Ok(model)
-                    : TypedResults.NotFound();
+                Data = model,
+                Success = true
+            });
         })
         .WithName("GetPizzaById");
 
@@ -66,14 +41,13 @@ public static class PizzaEndpoints
             var affected = await db.Pizzas
                 .Where(model => model.Id == id)
                 .ExecuteUpdateAsync(setters => setters
-                .SetProperty(m => m.Id, pizza.Id)
-                .SetProperty(m => m.Name, pizza.Name)
-                .SetProperty(m => m.Description, pizza.Description)
-                .SetProperty(m => m.Price, pizza.Price)
-                .SetProperty(m => m.Image, pizza.Image)
-                .SetProperty(m => m.CategoryId, pizza.CategoryId)
-                
-        );
+                    .SetProperty(m => m.Id, pizza.Id)
+                    .SetProperty(m => m.Name, pizza.Name)
+                    .SetProperty(m => m.Description, pizza.Description)
+                    .SetProperty(m => m.Price, pizza.Price)
+                    .SetProperty(m => m.Image, pizza.Image)
+                    .SetProperty(m => m.CategoryId, pizza.CategoryId)
+                );
 
             return affected == 1 ? TypedResults.Ok() : TypedResults.NotFound();
         })
@@ -83,7 +57,7 @@ public static class PizzaEndpoints
         {
             db.Pizzas.Add(pizza);
             await db.SaveChangesAsync();
-            return TypedResults.Created($"/api/Pizza/{pizza.Id}",pizza);
+            return TypedResults.Created($"/api/Pizza/{pizza.Id}", pizza);
         })
         .WithName("CreatePizza");
 
@@ -98,11 +72,11 @@ public static class PizzaEndpoints
         .WithName("DeletePizza");
 
         group.MapPost("/{id}", async Task<Results<Ok, NotFound, BadRequest<string>>> (
-    int id,
-    IFormFile image,
-    AppDbContex db,
-    IWebHostEnvironment env,
-    HttpRequest request) =>
+            int id,
+            IFormFile image,
+            AppDbContex db,
+            IWebHostEnvironment env,
+            HttpRequest request) =>
         {
             var pizza = await db.Pizzas.FindAsync(id);
             if (pizza is null)
@@ -133,8 +107,46 @@ public static class PizzaEndpoints
 
             return TypedResults.Ok();
         })
-            .DisableAntiforgery()
-            .WithName("SavePizzaImage");
+        .DisableAntiforgery()
+        .WithName("SavePizzaImage");
+    }
 
+    public static async Task<Ok<ResponseData<ProductListModel<Pizza>>>> GetAllPizzasAsync(
+        AppDbContex db,
+        string? category = null,
+        int pageNo = 1,
+        int pageSize = 3)
+    {
+        var query = db.Pizzas
+            .Include(pizza => pizza.Category)
+            .Where(pizza => string.IsNullOrEmpty(category) ||
+                        (pizza.Category != null && pizza.Category.NormalizedName == category));
+
+        var totalCount = await query.CountAsync();
+        var totalPages = totalCount == 0 ? 1 : (int)Math.Ceiling(totalCount / (double)pageSize);
+
+        if (pageNo < 1) pageNo = 1;
+        if (pageNo > totalPages) pageNo = totalPages;
+
+        var pizzas = await query
+            .Skip((pageNo - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        var listData = new ProductListModel<Pizza>
+        {
+            Items = pizzas,
+            CurrentPage = pageNo,
+            TotalPages = totalPages
+        };
+
+        var response = new ResponseData<ProductListModel<Pizza>>
+        {
+            Data = listData,
+            Success = pizzas.Count > 0,
+            ErrorMessage = pizzas.Count > 0 ? null : "Нет объектов в выбранной категории"
+        };
+
+        return TypedResults.Ok(response);
     }
 }

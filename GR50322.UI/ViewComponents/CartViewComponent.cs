@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using GR50322.Domain.Models;
+using GR50322.UI.Extensions;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GR50322.UI.ViewComponents
 {
@@ -6,7 +8,8 @@ namespace GR50322.UI.ViewComponents
     {
         public IViewComponentResult Invoke()
         {
-            return View();
+            var cart = HttpContext.Session.Get<Cart>("cart") ?? new Cart();
+            return View(cart);
         }
     }
 }

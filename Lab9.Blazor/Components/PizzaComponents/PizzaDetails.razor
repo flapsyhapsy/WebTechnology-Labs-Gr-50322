@@ -1,0 +1,17 @@
+﻿@if (Pizza != null)
+{
+	<div class="card mt-5" style="width: 18rem;"> 
+		<img src="@Pizza.Image" class="card-img-top" alt="..."> 
+		<div class="card-body"> 
+			<h5 class="card-title">@Pizza.Name</h5> 
+			<p class="card-text">@Pizza.Description</p>
+			<h4 class="badge bg-info">@Pizza.Price стоимость</h4> 
+		</div> 
+	</div>
+}
+
+@code {
+	[Parameter]
+	public Pizza Pizza { get; set; }
+
+}

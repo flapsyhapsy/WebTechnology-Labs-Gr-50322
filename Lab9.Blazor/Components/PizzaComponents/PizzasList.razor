@@ -1,0 +1,45 @@
+﻿@implements IDisposable
+<h3>Пиццы дня</h3> 
+@if(ProductService.Products!=null && ProductService.Products.Count() != 0)
+{
+	<table class="table table-striped"> 
+		<thead> 
+			<th>Название</th><th></th> 
+			@foreach(var item in ProductService.Products) 
+			{
+				<tr> 
+					<td>@item.Name</td> 
+					<td> 
+						<button class="btn btn-outline-dark" 
+						@onclick="@(() => OnPizzaSelected(item.Id))"> 
+							Подробно</button> 
+					</td> 
+				</tr>
+			}
+		</thead> 
+	</table>
+}
+
+@code {
+	[CascadingParameter]
+	public IProductService<Pizza> ProductService { get; set; }
+
+	[Parameter] 
+	public EventCallback<int> PizzaSelected { get; set; }
+
+	
+	public async void OnPizzaSelected(int id) 
+	{ 
+		await PizzaSelected.InvokeAsync(id); 
+	}
+
+	protected override void OnInitialized()
+	{
+		ProductService.ListChanged+=StateHasChanged;
+	}
+
+	public void Dispose()
+	{
+		ProductService.ListChanged -= StateHasChanged;
+	}
+}

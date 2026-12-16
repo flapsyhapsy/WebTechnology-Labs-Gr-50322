@@ -1,0 +1,39 @@
+﻿@page "/products"
+@attribute [StreamRendering]
+@using GR50322.Domain.Entities
+@using Lab9.Blazor.Components.PizzaComponents
+@using Lab9.Blazor.Services
+
+@rendermode InteractiveServer
+
+@if(ProductService.Products !=null)
+{
+	<CascadingValue Value="ProductService">
+
+		<PizzasList PizzaSelected="PizzaSelected"/>
+		<PizzaDetails Pizza="SelectedPizza"/>
+		<Pager />
+
+	</CascadingValue>
+}
+else 
+{
+	<h3>Loading ...</h3>
+}
+
+@code {
+	[Inject]
+	public IProductService<Pizza> ProductService { get; set; }
+	public Pizza SelectedPizza;
+
+	protected override async Task OnInitializedAsync() 
+	{ 
+		await ProductService.GetProducts(); 
+	}
+
+	public void PizzaSelected (int id)
+	{
+		SelectedPizza = ProductService.Products.First(p => p.Id == id);
+	}
+
+}

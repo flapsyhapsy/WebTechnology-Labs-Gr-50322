@@ -3,4 +3,5 @@
   <Project Path="GR50322.Domain/GR50322.Domain.csproj" Id="22e5e432-d3f3-45b4-af68-5ee36035a3df" />
   <Project Path="GR50322.Tests/GR50322.Tests.csproj" Id="c45fed18-066b-4eb5-8168-35d6638d80e2" />
   <Project Path="GR50322.UI/GR50322.UI.csproj" />
+  <Project Path="Lab9.Blazor/Lab9.Blazor.csproj" Id="12df0fa5-5e5b-4291-aa21-f0eec5408d9c" />
 </Solution>
